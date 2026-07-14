@@ -51,6 +51,19 @@
   font-weight: 700;
   letter-spacing: 1px;
 }
+.wechat-skin .wx-nav .wx-title {
+  display: inline-flex;
+  align-items: center;
+  max-width: 70%;
+}
+.wechat-skin .wx-nav .wx-title-edit {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .wechat-skin .wx-nav .wx-title-count {
   color: var(--wx-sub);
   font-weight: 600;

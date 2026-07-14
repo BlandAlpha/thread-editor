@@ -2,9 +2,8 @@ import './skin.css'
 import type { ChatContent, ChatItem, Profile, Project } from '../../model/types'
 import { useStore } from '../../store/useStore'
 import { EditableText } from '../../editor/EditableText'
+import { EditableBlock } from '../../editor/blocks'
 import { Avatar } from '../shared/Avatar'
-import { StatusBar } from '../shared/StatusBar'
-import { ItemToolbar } from '../../editor/ItemToolbar'
 
 export interface RendererProps {
   project: Project
@@ -15,18 +14,23 @@ export interface RendererProps {
 export function WechatRenderer({ project, mode = 'edit' }: RendererProps) {
   const content = project.content as ChatContent
   const cfg = project.themeConfig
+  const updateThemeConfig = useStore((s) => s.updateThemeConfig)
   const profileById = new Map(project.profiles.map((p) => [p.id, p]))
-  const title = content.isGroup
-    ? cfg.title || '群聊'
-    : cfg.title || '对方'
 
   return (
     <div className={`wechat-skin${cfg.dark ? ' dark' : ''}`}>
-      {mode === 'edit' && <StatusBar config={cfg} color={cfg.dark ? '#fff' : '#000'} />}
-      <div className="wx-nav">
+      {/* Nav bar — no status bar (real screenshots crop it out). Title is
+          edited in place; for a group it reads as the group name. */}
+      <div className="wx-nav" data-export-header>
         <span className="wx-back">‹</span>
-        <span>
-          {title}
+        <span className="wx-title">
+          <EditableText
+            value={cfg.title}
+            placeholder={content.isGroup ? '群聊名称' : '联系人名称'}
+            singleLine
+            className="wx-title-edit"
+            onChange={(title) => updateThemeConfig({ title })}
+          />
           {content.isGroup && cfg.memberCount ? (
             <span className="wx-title-count">（{cfg.memberCount}）</span>
           ) : null}
@@ -34,55 +38,46 @@ export function WechatRenderer({ project, mode = 'edit' }: RendererProps) {
         <span className="wx-more">···</span>
       </div>
       <div className="wx-body">
-        {content.items.map((item) => (
-          <Row
-            key={item.id}
-            item={item}
-            profile={
-              item.type === 'message'
-                ? profileById.get(item.profileId)
-                : undefined
-            }
-            isGroup={content.isGroup}
-            mode={mode}
-          />
-        ))}
+        {content.items.map((item) => {
+          const row = (
+            <Row
+              item={item}
+              profile={
+                item.type === 'message' ? profileById.get(item.profileId) : undefined
+              }
+              isGroup={content.isGroup}
+            />
+          )
+          return mode === 'edit' ? (
+            <EditableBlock key={item.id} item={item}>
+              {row}
+            </EditableBlock>
+          ) : (
+            <div key={item.id}>{row}</div>
+          )
+        })}
       </div>
     </div>
   )
 }
 
+// Pure visual rendering of one chat item — all editing chrome (selection,
+// drag, toolbar) lives in EditableBlock.
 function Row({
   item,
   profile,
   isGroup,
-  mode,
 }: {
   item: ChatItem
   profile?: Profile
   isGroup: boolean
-  mode: 'edit' | 'export'
 }) {
-  const selection = useStore((s) => s.selection)
-  const select = useStore((s) => s.select)
   const updateChatItem = useStore((s) => s.updateChatItem)
-  const selected = mode === 'edit' && selection.kind === 'item' && selection.id === item.id
 
-  const onSelect = (e: React.PointerEvent) => {
-    if (mode !== 'edit') return
-    e.stopPropagation()
-    select({ kind: 'item', id: item.id })
-  }
-
-  // Time / system separators
   if (item.type === 'time' || item.type === 'system') {
     const isSystem = item.type === 'system'
     return (
-      <div
-        className="wx-system-wrap"
-        style={selected ? selectedStyle : undefined}
-        onPointerDown={onSelect}
-      >
+      <div className="wx-system-wrap" data-export-item={item.id}>
         <span className={isSystem ? 'wx-system' : 'wx-time'}>
           <EditableText
             value={item.text}
@@ -93,26 +88,19 @@ function Row({
             }
           />
         </span>
-        {selected && <ItemToolbar itemId={item.id} />}
       </div>
     )
   }
 
-  // Message row
   const me = !!profile?.isMe
   const showSender = isGroup && !me
   return (
-    <div
-      className={`wx-row${me ? ' me' : ''}`}
-      style={selected ? selectedStyle : undefined}
-      onPointerDown={onSelect}
-    >
+    <div className={`wx-row${me ? ' me' : ''}`} data-export-item={item.id}>
       {profile && <Avatar profile={profile} size={40} radius={5} />}
       <div className="wx-col">
         {showSender && <div className="wx-sender">{profile?.name}</div>}
         <Bubble item={item} me={me} />
       </div>
-      {selected && <ItemToolbar itemId={item.id} />}
     </div>
   )
 }
@@ -129,9 +117,7 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
           placeholder="输入消息"
           onChange={(text) =>
             updateChatItem(item.id, (it) =>
-              it.type === 'message'
-                ? { ...it, body: { kind: 'text', text } }
-                : it,
+              it.type === 'message' ? { ...it, body: { kind: 'text', text } } : it,
             )
           }
         />
@@ -153,7 +139,9 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
       <div className="wx-redpacket">
         <div className="wx-rp-icon">{body.kind === 'redpacket' ? '🧧' : '💰'}</div>
         <div>
-          <div className="wx-rp-note">{body.note || (body.kind === 'redpacket' ? '恭喜发财' : '转账')}</div>
+          <div className="wx-rp-note">
+            {body.note || (body.kind === 'redpacket' ? '恭喜发财' : '转账')}
+          </div>
           {body.amount && <div className="wx-rp-tag">¥{body.amount}</div>}
         </div>
       </div>
@@ -166,11 +154,4 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
       <div className="wx-image-ph">图片</div>
     </div>
   )
-}
-
-const selectedStyle: React.CSSProperties = {
-  outline: '2px solid #3b82f6',
-  outlineOffset: 1,
-  borderRadius: 4,
-  position: 'relative',
 }

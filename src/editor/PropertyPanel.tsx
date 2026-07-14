@@ -1,6 +1,16 @@
 import { useStore } from '../store/useStore'
-import { ProfileEditor, SectionTitle, Field, textInputStyle } from './ProfilePanel'
+import { ProfileEditor, SectionTitle, Field } from './ProfilePanel'
 import type { ChatContent, ChatItem } from '../model/types'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
 
 // Right-panel content, switched on the current selection:
 //   profile → ProfileEditor, chat item → item properties, nothing → theme settings.
@@ -22,22 +32,44 @@ export function PropertyPanel() {
   return <ThemeSettings />
 }
 
-function ItemProperties({ item }: { item: ChatItem }) {
+function SpeakerSelect({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (id: string) => void
+}) {
   const project = useStore((s) => s.activeProject())!
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {project.profiles.map((p) => (
+          <SelectItem key={p.id} value={p.id}>
+            {p.isMe ? `${p.name}（我）` : p.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function ItemProperties({ item }: { item: ChatItem }) {
   const setChatItemSpeaker = useStore((s) => s.setChatItemSpeaker)
   const updateChatItem = useStore((s) => s.updateChatItem)
 
   if (item.type !== 'message') {
     return (
-      <div>
+      <div className="flex flex-col gap-4">
         <SectionTitle>{item.type === 'time' ? '时间分割' : '系统提示'}</SectionTitle>
         <Field label="文字">
-          <input
+          <Input
             value={item.text}
             onChange={(e) =>
               updateChatItem(item.id, (it) => ({ ...it, text: e.target.value }) as ChatItem)
             }
-            style={textInputStyle}
           />
         </Field>
       </div>
@@ -46,43 +78,19 @@ function ItemProperties({ item }: { item: ChatItem }) {
 
   const body = item.body
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div className="flex flex-col gap-4">
       <SectionTitle>消息属性</SectionTitle>
 
       <Field label="说话人">
-        <select
+        <SpeakerSelect
           value={item.profileId}
-          onChange={(e) => setChatItemSpeaker(item.id, e.target.value)}
-          style={textInputStyle}
-        >
-          {project.profiles.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.isMe ? `${p.name}（我）` : p.name}
-            </option>
-          ))}
-        </select>
+          onChange={(id) => setChatItemSpeaker(item.id, id)}
+        />
       </Field>
-
-      {body.kind === 'text' && (
-        <label style={checkRow}>
-          <input
-            type="checkbox"
-            checked={item.status === 'read'}
-            onChange={(e) =>
-              updateChatItem(item.id, (it) =>
-                it.type === 'message'
-                  ? { ...it, status: e.target.checked ? 'read' : 'sent' }
-                  : it,
-              )
-            }
-          />
-          已读
-        </label>
-      )}
 
       {body.kind === 'voice' && (
         <Field label="语音时长（秒）">
-          <input
+          <Input
             type="number"
             min={1}
             value={body.seconds}
@@ -93,7 +101,6 @@ function ItemProperties({ item }: { item: ChatItem }) {
                   : it,
               )
             }
-            style={textInputStyle}
           />
         </Field>
       )}
@@ -101,7 +108,7 @@ function ItemProperties({ item }: { item: ChatItem }) {
       {(body.kind === 'redpacket' || body.kind === 'transfer') && (
         <>
           <Field label="留言">
-            <input
+            <Input
               value={body.note}
               onChange={(e) =>
                 updateChatItem(item.id, (it) =>
@@ -111,11 +118,10 @@ function ItemProperties({ item }: { item: ChatItem }) {
                     : it,
                 )
               }
-              style={textInputStyle}
             />
           </Field>
           <Field label="金额">
-            <input
+            <Input
               value={body.amount ?? ''}
               onChange={(e) =>
                 updateChatItem(item.id, (it) =>
@@ -125,7 +131,6 @@ function ItemProperties({ item }: { item: ChatItem }) {
                     : it,
                 )
               }
-              style={textInputStyle}
             />
           </Field>
         </>
@@ -134,7 +139,7 @@ function ItemProperties({ item }: { item: ChatItem }) {
   )
 }
 
-function ThemeSettings() {
+export function ThemeSettings() {
   const project = useStore((s) => s.activeProject())!
   const updateThemeConfig = useStore((s) => s.updateThemeConfig)
   const setGroup = useStore((s) => s.setGroup)
@@ -142,78 +147,51 @@ function ThemeSettings() {
   const chat = project.content.kind === 'chat' ? (project.content as ChatContent) : null
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div className="flex flex-col gap-4">
       <SectionTitle>界面设置</SectionTitle>
 
       <Field label="标题 / 联系人名">
-        <input
+        <Input
           value={cfg.title}
           onChange={(e) => updateThemeConfig({ title: e.target.value })}
-          style={textInputStyle}
         />
       </Field>
 
       {chat && (
         <>
-          <label style={checkRow}>
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2">
+            <Switch
+              id="isGroup"
               checked={chat.isGroup}
-              onChange={(e) => setGroup(e.target.checked)}
+              onCheckedChange={(v) => setGroup(v)}
             />
-            群聊模式
-          </label>
+            <Label htmlFor="isGroup" className="text-sm text-foreground">
+              群聊模式
+            </Label>
+          </div>
           {chat.isGroup && (
             <Field label="群成员数">
-              <input
+              <Input
                 type="number"
                 min={0}
                 value={cfg.memberCount ?? 0}
-                onChange={(e) =>
-                  updateThemeConfig({ memberCount: Number(e.target.value) })
-                }
-                style={textInputStyle}
+                onChange={(e) => updateThemeConfig({ memberCount: Number(e.target.value) })}
               />
             </Field>
           )}
         </>
       )}
 
-      <div style={{ display: 'flex', gap: 12 }}>
-        <Field label="状态栏时间">
-          <input
-            value={cfg.statusTime}
-            onChange={(e) => updateThemeConfig({ statusTime: e.target.value })}
-            style={{ ...textInputStyle, width: 90 }}
-          />
-        </Field>
-        <Field label="电量 %">
-          <input
-            type="number"
-            min={0}
-            max={100}
-            value={cfg.battery}
-            onChange={(e) => updateThemeConfig({ battery: Number(e.target.value) })}
-            style={{ ...textInputStyle, width: 70 }}
-          />
-        </Field>
-      </div>
-
-      <label style={checkRow}>
-        <input
-          type="checkbox"
+      <div className="flex items-center gap-2">
+        <Switch
+          id="dark"
           checked={cfg.dark}
-          onChange={(e) => updateThemeConfig({ dark: e.target.checked })}
+          onCheckedChange={(v) => updateThemeConfig({ dark: v })}
         />
-        深色模式
-      </label>
+        <Label htmlFor="dark" className="text-sm text-foreground">
+          深色模式
+        </Label>
+      </div>
     </div>
   )
-}
-
-const checkRow: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  fontSize: 14,
 }

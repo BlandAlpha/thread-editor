@@ -1,8 +1,14 @@
 import { useStore } from '../store/useStore'
-import { getRenderer } from '../themes/registry'
+import { getRenderer, canvasBg } from '../themes/registry'
+import { AddBlockRow } from '../editor/blocks'
 
-// The centre stage: a fixed-width (390px) phone-shaped frame containing the
-// live, editable theme render. Clicking empty space clears the selection.
+// The editing canvas. Deliberately NOT a phone mock-up: a document-style sheet
+// that fills the viewport height and scrolls naturally, so long conversations
+// stay editable. Pixel-faithful phone-width rendering only matters at export
+// time (ExportView renders at 390px off-screen).
+//
+// data-block-scroll marks this as the auto-scroll container for block drags.
+// min-h-0 is what actually lets a flex child scroll instead of overflowing.
 export function PhoneCanvas() {
   const project = useStore((s) => s.activeProject())
   const select = useStore((s) => s.select)
@@ -11,28 +17,17 @@ export function PhoneCanvas() {
 
   return (
     <div
-      className="no-scrollbar"
-      style={{
-        flex: 1,
-        overflowY: 'auto',
-        display: 'flex',
-        justifyContent: 'center',
-        padding: '20px 12px 120px',
-      }}
+      data-block-scroll
+      className="no-scrollbar min-h-0 flex-1 overflow-y-auto"
       onPointerDown={() => select({ kind: 'none' })}
     >
       <div
-        style={{
-          width: 390,
-          minHeight: 680,
-          background: '#fff',
-          borderRadius: 28,
-          overflow: 'hidden',
-          boxShadow: '0 8px 40px rgba(0,0,0,.16)',
-          alignSelf: 'flex-start',
-        }}
+        className="mx-auto flex min-h-full w-full max-w-[520px] flex-col border-x shadow-sm"
+        style={{ background: canvasBg(project.theme, project.themeConfig.dark) }}
       >
         <Renderer project={project} mode="edit" />
+        <div className="flex-1" />
+        <AddBlockRow />
       </div>
     </div>
   )

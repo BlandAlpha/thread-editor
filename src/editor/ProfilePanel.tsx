@@ -1,11 +1,16 @@
 import { useSyncExternalStore } from 'react'
+import { UserPlus, Upload, Trash2 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { imageStore } from '../store/imageStore'
 import { Avatar } from '../themes/shared/Avatar'
 import type { Profile } from '../model/types'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 
-// Left-panel: the project's cast of profiles. Add, pick "me", edit inline via
-// the property panel (clicking a profile selects it). Compact rows with avatar.
+// Left-panel: the project's cast of profiles. Add, and click a profile to edit
+// it in the property panel.
 export function ProfilePanel() {
   const project = useStore((s) => s.activeProject())
   const addProfile = useStore((s) => s.addProfile)
@@ -16,49 +21,29 @@ export function ProfilePanel() {
   return (
     <div>
       <SectionTitle>角色</SectionTitle>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {project.profiles.map((p) => (
-          <button
-            key={p.id}
-            onClick={() =>
-              select(
-                selection.kind === 'profile' && selection.id === p.id
-                  ? { kind: 'none' }
-                  : { kind: 'profile', id: p.id },
-              )
-            }
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '6px 8px',
-              borderRadius: 8,
-              border: '1px solid',
-              borderColor:
-                selection.kind === 'profile' && selection.id === p.id
-                  ? '#3b82f6'
-                  : 'transparent',
-              background:
-                selection.kind === 'profile' && selection.id === p.id
-                  ? '#eff6ff'
-                  : 'transparent',
-              cursor: 'pointer',
-              textAlign: 'left',
-            }}
-          >
-            <Avatar profile={p} size={32} radius={5} />
-            <span style={{ fontSize: 14, flex: 1, minWidth: 0 }}>{p.name}</span>
-            {p.isMe && (
-              <span style={{ fontSize: 11, color: '#07c160', fontWeight: 600 }}>
-                我
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="flex flex-col gap-1">
+        {project.profiles.map((p) => {
+          const active = selection.kind === 'profile' && selection.id === p.id
+          return (
+            <button
+              key={p.id}
+              onClick={() =>
+                select(active ? { kind: 'none' } : { kind: 'profile', id: p.id })
+              }
+              className={`flex items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors ${
+                active ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-accent'
+              }`}
+            >
+              <Avatar profile={p} size={32} radius={5} />
+              <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+              {p.isMe && <span className="text-xs font-semibold text-primary">我</span>}
+            </button>
+          )
+        })}
       </div>
-      <button onClick={() => addProfile()} style={addBtnStyle}>
-        ＋ 新建角色
-      </button>
+      <Button variant="outline" className="mt-2.5 w-full border-dashed" onClick={() => addProfile()}>
+        <UserPlus /> 新建角色
+      </Button>
     </div>
   )
 }
@@ -87,39 +72,42 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div className="flex flex-col gap-4">
       <SectionTitle>角色资料</SectionTitle>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div className="flex items-center gap-3">
         <Avatar profile={profile} size={56} radius={8} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label style={smallBtnStyle}>
-            上传头像
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => onUpload(e.target.files?.[0])}
-            />
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <Button variant="outline" size="sm" asChild>
+            <label className="cursor-pointer">
+              <Upload /> 上传头像
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => onUpload(e.target.files?.[0])}
+              />
+            </label>
+          </Button>
           {avatarUrl && (
-            <button
-              style={{ ...smallBtnStyle, color: '#b42318' }}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
               onClick={() => {
                 if (profile.avatarKey) imageStore.remove(profile.avatarKey)
                 updateProfile(profile.id, { avatarKey: undefined })
               }}
             >
               移除头像
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       <Field label="昵称">
-        <input
+        <Input
           value={profile.name}
           onChange={(e) => updateProfile(profile.id, { name: e.target.value })}
-          style={textInputStyle}
         />
       </Field>
 
@@ -127,48 +115,41 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         <input
           type="color"
           value={profile.avatarColor}
-          onChange={(e) =>
-            updateProfile(profile.id, { avatarColor: e.target.value })
-          }
-          style={{ width: 44, height: 30, border: 'none', background: 'none' }}
+          onChange={(e) => updateProfile(profile.id, { avatarColor: e.target.value })}
+          className="h-8 w-11 cursor-pointer rounded border bg-transparent"
         />
       </Field>
 
       {isChat && (
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-          <input
-            type="checkbox"
+        <div className="flex items-center gap-2">
+          <Switch
+            id="isMe"
             checked={!!profile.isMe}
-            onChange={() => setMe(profile.id)}
+            onCheckedChange={() => setMe(profile.id)}
           />
-          设为「我」（右侧气泡）
-        </label>
+          <Label htmlFor="isMe" className="text-sm text-foreground">
+            设为「我」（右侧气泡）
+          </Label>
+        </div>
       )}
 
-      <button
-        style={{ ...addBtnStyle, color: '#b42318', borderColor: '#f3c0bb' }}
+      <Button
+        variant="outline"
+        className="text-destructive hover:text-destructive"
         onClick={() => {
           deleteProfile(profile.id)
           select({ kind: 'none' })
         }}
       >
-        删除角色
-      </button>
+        <Trash2 /> 删除角色
+      </Button>
     </div>
   )
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        fontSize: 12,
-        fontWeight: 600,
-        color: '#656d76',
-        margin: '4px 0 8px',
-        letterSpacing: 0.3,
-      }}
-    >
+    <div className="mb-2 mt-1 text-xs font-semibold tracking-wide text-muted-foreground">
       {children}
     </div>
   )
@@ -182,39 +163,9 @@ export function Field({
   children: React.ReactNode
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-      <span style={{ fontSize: 12.5, color: '#656d76' }}>{label}</span>
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs text-muted-foreground">{label}</span>
       {children}
     </div>
   )
-}
-
-const addBtnStyle: React.CSSProperties = {
-  marginTop: 10,
-  width: '100%',
-  padding: '8px',
-  borderRadius: 8,
-  border: '1px dashed #cbd2d9',
-  background: '#fff',
-  fontSize: 13,
-  cursor: 'pointer',
-  color: '#1f2328',
-}
-const smallBtnStyle: React.CSSProperties = {
-  fontSize: 12.5,
-  padding: '5px 10px',
-  borderRadius: 6,
-  border: '1px solid #e1e4e8',
-  background: '#fff',
-  cursor: 'pointer',
-  textAlign: 'center',
-}
-export const textInputStyle: React.CSSProperties = {
-  height: 34,
-  borderRadius: 8,
-  border: '1px solid #e1e4e8',
-  padding: '0 10px',
-  fontSize: 14,
-  width: '100%',
-  boxSizing: 'border-box',
 }

@@ -65,6 +65,7 @@ interface StoreState {
   updateChatItem(id: string, mutate: (item: ChatItem) => ChatItem): void
   deleteItem(id: string): void
   moveItem(id: string, dir: -1 | 1): void
+  reorderItemTo(fromId: string, toId: string, place: 'before' | 'after'): void
   setChatItemSpeaker(id: string, profileId: string): void
   setGroup(isGroup: boolean): void
 
@@ -74,6 +75,7 @@ interface StoreState {
 
   // ----- persistence (import/replace) -----
   replaceDoc(doc: StoreDoc): void
+  importProject(project: Project): void
 }
 
 function seedDoc(): StoreDoc {
@@ -323,6 +325,19 @@ export const useStore = create<StoreState>((set, get) => {
       })
     },
 
+    reorderItemTo(fromId, toId, place) {
+      if (fromId === toId) return
+      editChat((c) => {
+        const moved = c.items.find((it) => it.id === fromId)
+        if (!moved) return c
+        const items = c.items.filter((it) => it.id !== fromId)
+        const idx = items.findIndex((it) => it.id === toId)
+        if (idx < 0) return c
+        items.splice(place === 'before' ? idx : idx + 1, 0, moved)
+        return { ...c, items }
+      })
+    },
+
     setChatItemSpeaker(id, profileId) {
       editChat((c) => ({
         ...c,
@@ -370,6 +385,15 @@ export const useStore = create<StoreState>((set, get) => {
 
     replaceDoc(doc) {
       commit(() => doc, { touch: false })
+      set({ selection: { kind: 'none' } })
+    },
+
+    importProject(project) {
+      commit((doc) => ({
+        ...doc,
+        activeProjectId: project.id,
+        projects: [...doc.projects, project],
+      }))
       set({ selection: { kind: 'none' } })
     },
   }

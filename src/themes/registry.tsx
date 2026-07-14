@@ -13,6 +13,18 @@ export function getRenderer(theme: ThemeId): Renderer {
   return RENDERERS[theme] ?? Placeholder
 }
 
+// Background of the editing canvas sheet, matched to each theme's body colour
+// so the area below the last message (add-row, empty space) blends in.
+const CANVAS_BG: Partial<Record<ThemeId, { light: string; dark: string }>> = {
+  wechat: { light: '#ededed', dark: '#1a1a1a' },
+}
+
+export function canvasBg(theme: ThemeId, dark: boolean): string {
+  const c = CANVAS_BG[theme]
+  if (!c) return '#ffffff'
+  return dark ? c.dark : c.light
+}
+
 function Placeholder(_: RendererProps) {
   return (
     <div
