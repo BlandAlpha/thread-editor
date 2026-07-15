@@ -168,7 +168,7 @@
 .xhs-skin .xhs-child {
   display: flex;
   gap: 8px;
-  padding: 8px 0 0 44px;
+  padding: 8px 0 0;
 }
 .xhs-skin .xhs-child .xhs-c-body {
   flex: 1;

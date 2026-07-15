@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { useIsDesktop } from './useMedia'
 import { TopBar } from './TopBar'
@@ -14,7 +13,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
-import { Button } from '@/components/ui/button'
 
 export function App() {
   const isDesktop = useIsDesktop()
@@ -46,51 +44,26 @@ function DesktopLayout() {
   )
 }
 
-// ---- Mobile: full-screen canvas + non-modal docked property panel ----------
-// The property dock is a flex child (not an overlay): it shrinks the canvas
-// rather than covering it, so messages above stay tappable and editable.
+// ---- Mobile: full-screen canvas; block properties expand inline under the
+// selected block (see EditableBlock), so there is no bottom dock to cover the
+// content being edited. The drawer hosts profiles (inline-editable) + settings.
 function MobileLayout() {
-  const selection = useStore((s) => s.selection)
-  const select = useStore((s) => s.select)
   const [drawer, setDrawer] = useState(false)
-  const dockOpen = selection.kind !== 'none'
 
   return (
     <div className="flex h-full flex-col">
       <TopBar onMenu={() => setDrawer(true)} />
       <main className="flex min-h-0 flex-1 flex-col bg-muted/40">
         <PhoneCanvas />
-        {dockOpen && (
-          <div className="flex max-h-[42vh] flex-shrink-0 flex-col border-t bg-card shadow-[0_-2px_12px_rgba(0,0,0,.06)]">
-            <div className="flex items-center justify-between px-4 pb-1 pt-2">
-              <span className="text-xs font-semibold text-muted-foreground">
-                {selection.kind === 'profile' ? '角色资料' : '属性'}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                onClick={() => select({ kind: 'none' })}
-              >
-                <X />
-              </Button>
-            </div>
-            <div className="overflow-y-auto px-4 pb-4">
-              <PropertyPanel />
-            </div>
-          </div>
-        )}
       </main>
 
-      {/* Sheet hosts both the cast and the global interface settings, since the
-          mobile layout has no always-visible right panel for theme settings. */}
       <Sheet open={drawer} onOpenChange={setDrawer}>
-        <SheetContent side="left" className="w-[80%] max-w-sm overflow-y-auto p-5">
+        <SheetContent side="left" className="w-[85%] max-w-sm overflow-y-auto p-5">
           <SheetHeader>
             <SheetTitle>设置</SheetTitle>
           </SheetHeader>
           <div className="mt-4">
-            <ProfilePanel />
+            <ProfilePanel inlineEdit />
             <Separator className="my-5" />
             <ThemeSettings />
           </div>

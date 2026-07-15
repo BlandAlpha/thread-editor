@@ -65,19 +65,20 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
   if (!project) return null
 
   return (
-    <div className="flex h-[52px] flex-shrink-0 items-center gap-2 border-b bg-card px-3">
+    <div className="flex h-[52px] flex-shrink-0 items-center gap-1.5 border-b bg-card px-2 sm:gap-2 sm:px-3">
       {onMenu && (
-        <Button variant="outline" size="icon" onClick={onMenu} aria-label="菜单">
+        <Button variant="outline" size="icon" className="flex-shrink-0" onClick={onMenu} aria-label="菜单">
           <Menu />
         </Button>
       )}
 
-      {/* Project name + switcher */}
-      <div className="flex items-center gap-1">
+      {/* Project name + switcher — flexes on narrow screens so the toolbar
+          never overflows */}
+      <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none">
         <Input
           value={project.name}
           onChange={(e) => renameProject(project.id, e.target.value)}
-          className="h-9 w-36 border-transparent font-semibold shadow-none hover:border-input"
+          className="h-9 w-full min-w-0 border-transparent font-semibold shadow-none hover:border-input sm:w-36"
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -157,12 +158,12 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
         />
       </div>
 
-      <div className="flex-1" />
+      <div className="hidden flex-1 sm:block" />
 
       {/* Theme picker */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-1">
+          <Button variant="outline" size="sm" className="flex-shrink-0 gap-1 px-2 sm:px-3">
             {themeMeta(project.theme).label}
             <ChevronDown className="opacity-60" />
           </Button>
@@ -182,10 +183,10 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Button variant="outline" size="icon" disabled={!canUndo} onClick={undo} aria-label="撤销">
+      <Button variant="outline" size="icon" className="flex-shrink-0" disabled={!canUndo} onClick={undo} aria-label="撤销">
         <Undo2 />
       </Button>
-      <Button variant="outline" size="icon" disabled={!canRedo} onClick={redo} aria-label="重做">
+      <Button variant="outline" size="icon" className="flex-shrink-0" disabled={!canRedo} onClick={redo} aria-label="重做">
         <Redo2 />
       </Button>
       <ExportDialog />

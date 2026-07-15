@@ -121,6 +121,7 @@ function MainPost({
             value={post.stats.views ?? ''}
             placeholder="23万"
             singleLine
+            className="stat-edit"
             onChange={(views) =>
               updateThreadPost(post.id, { stats: { ...post.stats, views } })
             }
@@ -192,6 +193,7 @@ function ActionBar({ post, withCounts }: { post: ThreadPost; withCounts: boolean
           value={post.stats[key] ?? ''}
           placeholder={placeholder}
           singleLine
+          className="stat-edit"
           onChange={(v) =>
             updateThreadPost(post.id, { stats: { ...post.stats, [key]: v } })
           }

@@ -105,6 +105,7 @@ export function XhsRenderer({ project, mode = 'edit' }: RendererProps) {
             value={content.stats.comments}
             placeholder="30"
             singleLine
+            className="stat-edit"
             onChange={(comments) =>
               updateGallery({ stats: { ...content.stats, comments } })
             }
@@ -211,6 +212,7 @@ function Comment({
               value={comment.likes ?? ''}
               placeholder="40"
               singleLine
+              className="stat-edit"
               onChange={(likes) => updateGalleryComment(comment.id, { likes })}
             />
           </span>

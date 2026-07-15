@@ -91,8 +91,9 @@ export function ExportDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm" className="gap-1.5">
-          <ImageDown /> 生成截图
+        <Button size="sm" className="flex-shrink-0 gap-1.5" aria-label="生成截图">
+          <ImageDown />
+          <span className="hidden sm:inline">生成截图</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">

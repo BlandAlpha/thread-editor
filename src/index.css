@@ -111,6 +111,23 @@ body {
   }
 }
 
+/* Editable stat numbers (likes/views/counts): a subtle dashed box in edit
+   mode signals "you can type here"; stripped from export captures. */
+.stat-edit {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 4px;
+  border: 1px dashed rgba(127, 127, 127, 0.45);
+  border-radius: 4px;
+  text-align: center;
+}
+.export-root .stat-edit {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  text-align: inherit;
+}
+
 /* Inline-flow variant of EditableText (inside a sentence, e.g. "name: text"). */
 .inline-edit {
   display: inline;

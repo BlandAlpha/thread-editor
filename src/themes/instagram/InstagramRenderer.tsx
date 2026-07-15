@@ -73,6 +73,7 @@ export function InstagramRenderer({ project, mode = 'edit' }: RendererProps) {
               value={content.stats.likes}
               placeholder="1,024"
               singleLine
+              className="stat-edit"
               onChange={(likes) => updateGallery({ stats: { ...content.stats, likes } })}
             />
             <span>次赞</span>
@@ -98,6 +99,7 @@ export function InstagramRenderer({ project, mode = 'edit' }: RendererProps) {
               value={content.stats.comments}
               placeholder="88"
               singleLine
+              className="stat-edit"
               onChange={(comments) => updateGallery({ stats: { ...content.stats, comments } })}
             />
             <span>条评论</span>

@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react'
 import { create } from 'zustand'
 import { GripVertical, ArrowUp, ArrowDown, Plus, Trash2 } from 'lucide-react'
 import { useStore } from '../store/useStore'
+import { useIsDesktop } from '../app/useMedia'
+import { BlockProperties } from './PropertyPanel'
 import { uid } from '../model/factory'
 import type {
   ChatContent,
@@ -46,6 +49,7 @@ export function EditableBlock({
   )
   const select = useStore((s) => s.select)
   const reorderItemTo = useStore((s) => s.reorderItemTo)
+  const isDesktop = useIsDesktop()
   const dragging = useDnd((s) => s.drag === id)
   const isTarget = useDnd(
     (s) => s.target?.id === id && s.drag !== null && s.drag !== id,
@@ -123,9 +127,32 @@ export function EditableBlock({
         <GripVertical className="size-4 text-muted-foreground" />
       </div>
 
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1">
+        {children}
+        {/* On mobile there is no side panel: the property editor expands in
+            place, right under the selected block — nothing gets covered. */}
+        {selected && !isDesktop && !dragging && <InlinePropertyCard id={id} />}
+      </div>
 
       {selected && !dragging && <BlockToolbar id={id} speakerId={speakerId} />}
+    </div>
+  )
+}
+
+function InlinePropertyCard({ id }: { id: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  // Bring the freshly-expanded card into view (it may open below the fold).
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [id])
+  return (
+    <div
+      ref={ref}
+      className="mx-2 my-2 flex flex-col gap-3 rounded-lg border bg-card p-3 text-sm text-foreground shadow-sm"
+      style={{ fontSize: 14, lineHeight: 1.5 }}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <BlockProperties id={id} />
     </div>
   )
 }

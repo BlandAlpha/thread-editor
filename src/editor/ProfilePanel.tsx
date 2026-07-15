@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from 'react'
-import { UserPlus, Upload, Trash2 } from 'lucide-react'
+import { useState, useSyncExternalStore } from 'react'
+import { UserPlus, Upload, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { imageStore } from '../store/imageStore'
 import { Avatar } from '../themes/shared/Avatar'
@@ -9,13 +9,17 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 
-// Left-panel: the project's cast of profiles. Add, and click a profile to edit
-// it in the property panel.
-export function ProfilePanel() {
+// The project's cast of profiles. Two interaction modes:
+// - desktop left column: clicking selects the profile → editor shows in the
+//   right property panel;
+// - mobile drawer (`inlineEdit`): clicking expands the editor RIGHT UNDER the
+//   row, inside the drawer — no hidden panel elsewhere.
+export function ProfilePanel({ inlineEdit = false }: { inlineEdit?: boolean }) {
   const project = useStore((s) => s.activeProject())
   const addProfile = useStore((s) => s.addProfile)
   const select = useStore((s) => s.select)
   const selection = useStore((s) => s.selection)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   if (!project) return null
 
   return (
@@ -23,33 +27,65 @@ export function ProfilePanel() {
       <SectionTitle>角色</SectionTitle>
       <div className="flex flex-col gap-1">
         {project.profiles.map((p) => {
-          const active = selection.kind === 'profile' && selection.id === p.id
+          const active = inlineEdit
+            ? expandedId === p.id
+            : selection.kind === 'profile' && selection.id === p.id
+          const onClick = () => {
+            if (inlineEdit) setExpandedId(active ? null : p.id)
+            else select(active ? { kind: 'none' } : { kind: 'profile', id: p.id })
+          }
           return (
-            <button
-              key={p.id}
-              onClick={() =>
-                select(active ? { kind: 'none' } : { kind: 'profile', id: p.id })
-              }
-              className={`flex items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors ${
-                active ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-accent'
-              }`}
-            >
-              <Avatar profile={p} size={32} radius={5} />
-              <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
-              {p.isMe && <span className="text-xs font-semibold text-primary">我</span>}
-            </button>
+            <div key={p.id}>
+              <button
+                onClick={onClick}
+                className={`flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors ${
+                  active ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-accent'
+                }`}
+              >
+                <Avatar profile={p} size={32} radius={5} />
+                <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+                {p.isMe && <span className="text-xs font-semibold text-primary">我</span>}
+                {inlineEdit &&
+                  (active ? (
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  ))}
+              </button>
+              {inlineEdit && active && (
+                <div className="mb-1 mt-1.5 rounded-lg border bg-muted/30 p-3">
+                  <ProfileEditor
+                    profile={p}
+                    onDeleted={() => setExpandedId(null)}
+                    compact
+                  />
+                </div>
+              )}
+            </div>
           )
         })}
       </div>
-      <Button variant="outline" className="mt-2.5 w-full border-dashed" onClick={() => addProfile()}>
+      <Button variant="outline" className="mt-2.5 w-full border-dashed" onClick={() => {
+        const id = addProfile()
+        if (inlineEdit) setExpandedId(id)
+      }}>
         <UserPlus /> 新建角色
       </Button>
     </div>
   )
 }
 
-// Editor for a single profile — rendered inside the property panel.
-export function ProfileEditor({ profile }: { profile: Profile }) {
+// Editor for a single profile — rendered in the desktop property panel, or
+// inline inside the mobile drawer (compact hides the section title).
+export function ProfileEditor({
+  profile,
+  onDeleted,
+  compact = false,
+}: {
+  profile: Profile
+  onDeleted?: () => void
+  compact?: boolean
+}) {
   const updateProfile = useStore((s) => s.updateProfile)
   const setMe = useStore((s) => s.setMe)
   const deleteProfile = useStore((s) => s.deleteProfile)
@@ -73,7 +109,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionTitle>角色资料</SectionTitle>
+      {!compact && <SectionTitle>角色资料</SectionTitle>}
       <div className="flex items-center gap-3">
         <Avatar profile={profile} size={56} radius={8} />
         <div className="flex flex-col gap-1.5">
@@ -139,6 +175,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         onClick={() => {
           deleteProfile(profile.id)
           select({ kind: 'none' })
+          onDeleted?.()
         }}
       >
         <Trash2 /> 删除角色

@@ -42,6 +42,10 @@ export function TiebaRenderer({ project, mode = 'edit' }: RendererProps) {
       <MainPost
         post={content.main}
         profile={profileById.get(content.main.profileId)}
+        replyCount={content.replies.reduce(
+          (n, r) => n + 1 + (r.children?.length ?? 0),
+          0,
+        )}
         mode={mode}
       />
 
@@ -86,10 +90,12 @@ function lvOf(profile?: Profile): string {
 function MainPost({
   post,
   profile,
+  replyCount,
   mode,
 }: {
   post: ThreadPost
   profile?: Profile
+  replyCount: number
   mode: 'edit' | 'export'
 }) {
   const updateThreadPost = useStore((s) => s.updateThreadPost)
@@ -157,12 +163,7 @@ function MainPost({
         </span>
         <span className="tb-act">
           <MessageSquare />
-          <EditableText
-            value={post.stats.replies ?? ''}
-            placeholder="21"
-            singleLine
-            onChange={(v) => updateThreadPost(post.id, { stats: { ...post.stats, replies: v } })}
-          />
+          <span>{replyCount}</span>
         </span>
         <span className="tb-act">
           <ThumbsUp />
@@ -170,6 +171,7 @@ function MainPost({
             value={post.stats.likes ?? ''}
             placeholder="31"
             singleLine
+            className="stat-edit"
             onChange={(v) => updateThreadPost(post.id, { stats: { ...post.stats, likes: v } })}
           />
         </span>
@@ -209,6 +211,7 @@ function Reply({
               value={post.stats.likes ?? ''}
               placeholder="13"
               singleLine
+              className="stat-edit"
               onChange={(v) => updateThreadPost(post.id, { stats: { ...post.stats, likes: v } })}
             />
           </span>
@@ -220,6 +223,17 @@ function Reply({
             onChange={(text) => updateThreadPost(post.id, { text })}
           />
         </div>
+        {post.imageKeys.map((k) => (
+          <EditableImage key={k} className="tb-image" imageKey={k} mode={mode} />
+        ))}
+        {mode === 'edit' && (
+          <ImageTileManager
+            keys={post.imageKeys}
+            mode={mode}
+            onChange={(keys) => updateThreadPost(post.id, { imageKeys: keys })}
+          />
+        )}
+
         <div className="tb-reply-meta">
           <span>第{floor}楼</span>
           <EditableText

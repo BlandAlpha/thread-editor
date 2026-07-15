@@ -67,13 +67,28 @@ export function PropertyPanel() {
   }
 
   if (selection.kind === 'item') {
-    const ref = findBlock(project, selection.id)
-    if (ref?.kind === 'chat') return <ChatItemProperties item={ref.item} />
-    if (ref?.kind === 'thread') return <ThreadPostProperties refInfo={ref} />
-    if (ref?.kind === 'gallery') return <GalleryCommentProperties refInfo={ref} />
+    return <BlockProperties id={selection.id} fallback={<ThemeSettings />} />
   }
 
   return <ThemeSettings />
+}
+
+/** The property editor for one block id — reused by the desktop right panel
+ *  and the mobile inline card that expands under the selected block. */
+export function BlockProperties({
+  id,
+  fallback = null,
+}: {
+  id: string
+  fallback?: React.ReactNode
+}) {
+  const project = useStore((s) => s.activeProject())
+  if (!project) return null
+  const ref = findBlock(project, id)
+  if (ref?.kind === 'chat') return <ChatItemProperties item={ref.item} />
+  if (ref?.kind === 'thread') return <ThreadPostProperties refInfo={ref} />
+  if (ref?.kind === 'gallery') return <GalleryCommentProperties refInfo={ref} />
+  return <>{fallback}</>
 }
 
 function SpeakerSelect({
