@@ -74,31 +74,76 @@ function emptyChat(profiles: Profile[]): ChatContent {
 
 function emptyThread(profiles: Profile[]): ThreadContent {
   const author = profiles[0]
+  const other = profiles[1] ?? profiles[0]
   return {
     kind: 'thread',
     main: {
       id: uid('post'),
       profileId: author.id,
+      title: '帖子标题',
       text: '在这里输入正文…',
       imageKeys: [],
-      time: '上午10:30',
-      stats: { likes: '128', replies: '12', reposts: '8', views: '1.2万' },
+      time: '13:35 · 2026/7/13',
+      stats: { likes: '31', replies: '21', reposts: '8', views: '23万' },
     },
-    replies: [],
+    replies: [
+      {
+        id: uid('post'),
+        profileId: other.id,
+        text: '第一条回复',
+        imageKeys: [],
+        time: '8小时',
+        stats: { likes: '13' },
+      },
+      {
+        id: uid('post'),
+        profileId: author.id,
+        text: '楼主的回复',
+        imageKeys: [],
+        time: '7小时',
+        stats: { likes: '4' },
+      },
+    ],
   }
 }
 
 function emptyGallery(profiles: Profile[]): GalleryContent {
+  const author = profiles[0]
+  const other = profiles[1] ?? profiles[0]
   return {
     kind: 'gallery',
-    authorId: profiles[0].id,
+    authorId: author.id,
     imageKeys: [],
     title: '标题',
     caption: '正文内容…',
-    tags: [],
-    stats: { likes: '1024', collects: '256', comments: '88' },
-    time: '编辑于 07-14',
-    comments: [],
+    tags: ['话题'],
+    stats: { likes: '1024', collects: '256', comments: '30' },
+    time: '9小时前 河北',
+    comments: [
+      {
+        id: uid('c'),
+        profileId: other.id,
+        text: '好看！',
+        time: '4小时前 广东',
+        likes: '40',
+        children: [
+          {
+            id: uid('c'),
+            profileId: author.id,
+            text: '谢谢！！',
+            time: '4小时前 河北',
+            likes: '6',
+          },
+        ],
+      },
+      {
+        id: uid('c'),
+        profileId: other.id,
+        text: '哪里不好看？？？很好看啊！！！',
+        time: '8小时前 河北',
+        likes: '85',
+      },
+    ],
   }
 }
 

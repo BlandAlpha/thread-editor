@@ -2,7 +2,12 @@ import { create } from 'zustand'
 import { GripVertical, ArrowUp, ArrowDown, Plus, Trash2 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { uid } from '../model/factory'
-import type { ChatContent, ChatItem } from '../model/types'
+import type {
+  ChatContent,
+  ChatItem,
+  GalleryContent,
+  ThreadContent,
+} from '../model/types'
 import { cn } from '@/lib/utils'
 import {
   DropdownMenu,
@@ -27,20 +32,23 @@ interface DndState {
 const useDnd = create<DndState>(() => ({ drag: null, target: null }))
 
 export function EditableBlock({
-  item,
+  id,
+  speakerId,
   children,
 }: {
-  item: ChatItem
+  id: string
+  /** Speaker of this block, used when inserting a sibling below. */
+  speakerId?: string
   children: React.ReactNode
 }) {
   const selected = useStore(
-    (s) => s.selection.kind === 'item' && s.selection.id === item.id,
+    (s) => s.selection.kind === 'item' && s.selection.id === id,
   )
   const select = useStore((s) => s.select)
   const reorderItemTo = useStore((s) => s.reorderItemTo)
-  const dragging = useDnd((s) => s.drag === item.id)
+  const dragging = useDnd((s) => s.drag === id)
   const isTarget = useDnd(
-    (s) => s.target?.id === item.id && s.drag !== null && s.drag !== item.id,
+    (s) => s.target?.id === id && s.drag !== null && s.drag !== id,
   )
   const targetPlace = useDnd((s) => s.target?.place)
 
@@ -48,19 +56,19 @@ export function EditableBlock({
     e.preventDefault()
     e.stopPropagation()
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    useDnd.setState({ drag: item.id, target: null })
-    select({ kind: 'item', id: item.id })
+    useDnd.setState({ drag: id, target: null })
+    select({ kind: 'item', id })
   }
 
   const onHandleMove = (e: React.PointerEvent) => {
-    if (useDnd.getState().drag !== item.id) return
+    if (useDnd.getState().drag !== id) return
     // Pointer capture keeps events on the handle; hit-test the stack under the
     // pointer to find which block we're hovering and whether we're in its
     // upper or lower half.
     const stack = document.elementsFromPoint(e.clientX, e.clientY)
     const hit = stack
       .map((el) => (el as HTMLElement).closest?.('[data-block-id]') as HTMLElement | null)
-      .find((el) => el && el.dataset.blockId !== item.id)
+      .find((el) => el && el.dataset.blockId !== id)
     if (hit) {
       const r = hit.getBoundingClientRect()
       useDnd.setState({
@@ -87,7 +95,7 @@ export function EditableBlock({
 
   return (
     <div
-      data-block-id={item.id}
+      data-block-id={id}
       data-selected={selected || undefined}
       className={cn(
         'block-wrap group relative flex rounded-md transition-colors',
@@ -96,7 +104,7 @@ export function EditableBlock({
       )}
       onPointerDown={(e) => {
         e.stopPropagation()
-        select({ kind: 'item', id: item.id })
+        select({ kind: 'item', id })
       }}
     >
       {/* drop indicator lines */}
@@ -117,7 +125,7 @@ export function EditableBlock({
 
       <div className="min-w-0 flex-1">{children}</div>
 
-      {selected && !dragging && <BlockToolbar item={item} />}
+      {selected && !dragging && <BlockToolbar id={id} speakerId={speakerId} />}
     </div>
   )
 }
@@ -134,28 +142,18 @@ function DropLine({ side }: { side: 'top' | 'bottom' }) {
 }
 
 // Attached toolbar tab on the selected block: move / insert-below / delete.
-function BlockToolbar({ item }: { item: ChatItem }) {
+function BlockToolbar({ id, speakerId }: { id: string; speakerId?: string }) {
   const moveItem = useStore((s) => s.moveItem)
   const deleteItem = useStore((s) => s.deleteItem)
-  const insertChatItem = useStore((s) => s.insertChatItem)
+  const insertBlockAfter = useStore((s) => s.insertBlockAfter)
   const select = useStore((s) => s.select)
 
   const insertBelow = () => {
-    const speaker = item.type === 'message' ? item.profileId : ''
-    const next: ChatItem = {
-      type: 'message',
-      id: uid('m'),
-      profileId: speaker,
-      body: { kind: 'text', text: '' },
-    }
-    if (!speaker) {
-      // Separator selected: fall back to the first profile.
-      const p = useStore.getState().activeProject()?.profiles[0]
-      if (!p) return
-      next.profileId = p.id
-    }
-    insertChatItem(next, item.id)
-    select({ kind: 'item', id: next.id })
+    const speaker =
+      speakerId ?? useStore.getState().activeProject()?.profiles[0]?.id
+    if (!speaker) return
+    const newId = insertBlockAfter(id, speaker)
+    select({ kind: 'item', id: newId })
   }
 
   return (
@@ -163,16 +161,16 @@ function BlockToolbar({ item }: { item: ChatItem }) {
       className="absolute -top-8 right-1 z-20 flex items-center gap-0.5 rounded-md border bg-card p-0.5 shadow-sm"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <ToolBtn label="上移" onClick={() => moveItem(item.id, -1)}>
+      <ToolBtn label="上移" onClick={() => moveItem(id, -1)}>
         <ArrowUp className="size-3.5" />
       </ToolBtn>
-      <ToolBtn label="下移" onClick={() => moveItem(item.id, 1)}>
+      <ToolBtn label="下移" onClick={() => moveItem(id, 1)}>
         <ArrowDown className="size-3.5" />
       </ToolBtn>
       <ToolBtn label="在下方插入" onClick={insertBelow}>
         <Plus className="size-3.5" />
       </ToolBtn>
-      <ToolBtn label="删除" onClick={() => deleteItem(item.id)} danger>
+      <ToolBtn label="删除" onClick={() => deleteItem(id)} danger>
         <Trash2 className="size-3.5" />
       </ToolBtn>
     </div>
@@ -215,10 +213,46 @@ function ToolBtn({
 export function AddBlockRow() {
   const project = useStore((s) => s.activeProject())
   const insertChatItem = useStore((s) => s.insertChatItem)
+  const addThreadReply = useStore((s) => s.addThreadReply)
+  const addGalleryComment = useStore((s) => s.addGalleryComment)
   const select = useStore((s) => s.select)
 
-  const chat = project?.content.kind === 'chat' ? (project.content as ChatContent) : null
-  if (!chat || !project) return null
+  if (!project) return null
+
+  // Thread / gallery: a single clear action — append a reply/comment, cycling
+  // through profiles that aren't the current author for variety.
+  if (project.content.kind !== 'chat') {
+    const isThread = project.content.kind === 'thread'
+    const authorId = isThread
+      ? (project.content as ThreadContent).main.profileId
+      : (project.content as GalleryContent).authorId
+    const list = isThread
+      ? (project.content as ThreadContent).replies
+      : (project.content as GalleryContent).comments
+    const nextAuthor = (): string => {
+      const others = project.profiles.filter((p) => p.id !== authorId)
+      const pool = others.length ? others : project.profiles
+      const last = list.at(-1)
+      const idx = last ? pool.findIndex((p) => p.id === last.profileId) : -1
+      return pool[(idx + 1) % pool.length].id
+    }
+    const add = () => {
+      const id = isThread ? addThreadReply(nextAuthor()) : addGalleryComment(nextAuthor())
+      select({ kind: 'item', id })
+    }
+    return (
+      <div className="px-4 pb-8 pt-3" onPointerDown={(e) => e.stopPropagation()}>
+        <button
+          onClick={add}
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-neutral-400/60 py-2.5 text-sm text-neutral-500 transition-colors hover:border-primary hover:text-primary"
+        >
+          <Plus className="size-4" /> {isThread ? '添加回复' : '添加评论'}
+        </button>
+      </div>
+    )
+  }
+
+  const chat = project.content as ChatContent
 
   const lastId = () => chat.items.at(-1)?.id ?? null
 

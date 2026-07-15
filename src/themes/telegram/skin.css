@@ -1,0 +1,130 @@
+/* Telegram (iOS light style). Scoped under .tg-skin. */
+
+.tg-skin {
+  --tg-bg: #e7ebf0;
+  --tg-bubble-other: #ffffff;
+  --tg-bubble-me: #effdde;
+  --tg-text: #111111;
+  --tg-sub: #8e8e93;
+  --tg-accent: #37a4f3;
+  --tg-check: #4fae4e;
+  background: var(--tg-bg);
+  color: var(--tg-text);
+  font-size: 16.5px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tg-skin.dark {
+  --tg-bg: #0e1621;
+  --tg-bubble-other: #182533;
+  --tg-bubble-me: #2b5278;
+  --tg-text: #f1f1f1;
+  --tg-sub: #708499;
+  --tg-check: #71bbe7;
+}
+
+.tg-skin .tg-nav {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: #f8f8f8;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.18);
+}
+.tg-skin.dark .tg-nav {
+  background: #17212b;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.tg-skin .tg-nav .tg-back {
+  color: var(--tg-accent);
+  display: flex;
+  align-items: center;
+}
+.tg-skin .tg-nav .tg-nav-info {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.tg-skin .tg-nav .tg-nav-title {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+.tg-skin .tg-nav .tg-nav-sub {
+  font-size: 12.5px;
+  color: var(--tg-sub);
+}
+
+.tg-skin .tg-body {
+  padding: 8px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tg-skin .tg-time-wrap {
+  text-align: center;
+  margin: 8px 0;
+}
+.tg-skin .tg-time {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.18);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 12px;
+  padding: 3px 10px;
+}
+
+.tg-skin .tg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 2px 10px;
+}
+.tg-skin .tg-row.me {
+  flex-direction: row-reverse;
+}
+
+.tg-skin .tg-bubble {
+  position: relative;
+  max-width: 75%;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: var(--tg-bubble-other);
+  border-bottom-left-radius: 5px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.tg-skin .tg-row.me .tg-bubble {
+  background: var(--tg-bubble-me);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 5px;
+}
+.tg-skin .tg-sender {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tg-accent);
+  margin-bottom: 1px;
+}
+
+/* Inline time + read state at the bubble's bottom-right, Telegram-style. */
+.tg-skin .tg-meta {
+  float: right;
+  margin: 8px 0 -4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--tg-sub);
+}
+.tg-skin .tg-row.me .tg-meta {
+  color: var(--tg-check);
+}
+.tg-skin .tg-image {
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 200px;
+}

@@ -61,6 +61,8 @@ export interface ChatContent {
 export interface ThreadPost {
   id: string
   profileId: string
+  /** Tieba main-post title; unused by X. */
+  title?: string
   text: string
   imageKeys: string[]
   time: string
@@ -86,6 +88,8 @@ export interface GalleryComment {
   id: string
   profileId: string
   text: string
+  /** Optional single image (meme reply etc.). */
+  imageKey?: string
   time: string
   likes?: string
   likedByAuthor?: boolean

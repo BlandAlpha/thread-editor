@@ -1,0 +1,159 @@
+/* QQ (mobile, QQ NT light style). Scoped under .qq-skin. */
+
+.qq-skin {
+  --qq-bg: #ffffff;
+  --qq-bubble-other: #f2f3f5;
+  --qq-bubble-me: #0099ff;
+  --qq-text: #111111;
+  --qq-sub: #999999;
+  background: var(--qq-bg);
+  color: var(--qq-text);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.qq-skin.dark {
+  --qq-bg: #111111;
+  --qq-bubble-other: #262626;
+  --qq-bubble-me: #0a84ff;
+  --qq-text: #ececec;
+  --qq-sub: #8a8a8a;
+}
+
+.qq-skin .qq-nav {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--qq-bg);
+  font-size: 17px;
+  font-weight: 600;
+}
+.qq-skin .qq-nav .qq-back {
+  display: flex;
+  align-items: center;
+}
+.qq-skin .qq-nav .qq-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+}
+.qq-skin .qq-nav .qq-menu {
+  display: flex;
+  align-items: center;
+}
+
+.qq-skin .qq-body {
+  padding: 8px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qq-skin .qq-time {
+  text-align: center;
+  color: var(--qq-sub);
+  font-size: 12.5px;
+  margin: 12px auto;
+}
+.qq-skin .qq-system {
+  background: none;
+  color: var(--qq-sub);
+  font-size: 12.5px;
+}
+.qq-skin .qq-system-wrap {
+  text-align: center;
+  margin: 8px 0;
+}
+
+.qq-skin .qq-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 5px 12px;
+}
+.qq-skin .qq-row.me {
+  flex-direction: row-reverse;
+}
+.qq-skin .qq-col {
+  display: flex;
+  flex-direction: column;
+  max-width: 68%;
+  min-width: 0;
+}
+.qq-skin .qq-row.me .qq-col {
+  align-items: flex-end;
+}
+.qq-skin .qq-sender {
+  font-size: 12.5px;
+  color: var(--qq-sub);
+  margin: 2px 4px 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.qq-skin .qq-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #ffc038, #ff9502);
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.qq-skin .qq-bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--qq-bubble-other);
+  color: var(--qq-text);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.qq-skin .qq-row.me .qq-bubble {
+  background: var(--qq-bubble-me);
+  color: #ffffff;
+}
+
+.qq-skin .qq-voice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 70px;
+}
+.qq-skin .qq-image {
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 180px;
+}
+
+.qq-skin .qq-redpacket {
+  background: #f74c31;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+.qq-skin .qq-redpacket .qq-rp-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #fff3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.qq-skin .qq-redpacket .qq-rp-note {
+  font-size: 15px;
+}
+.qq-skin .qq-redpacket .qq-rp-tag {
+  font-size: 11px;
+  opacity: 0.85;
+}

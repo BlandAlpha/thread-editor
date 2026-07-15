@@ -1,0 +1,196 @@
+/* Xiaohongshu / RedNote (mobile app light style). Scoped under .xhs-skin. */
+
+.xhs-skin {
+  --xhs-bg: #ffffff;
+  --xhs-text: #333333;
+  --xhs-sub: #999999;
+  --xhs-red: #ff2442;
+  --xhs-blue: #13386c;
+  background: var(--xhs-bg);
+  color: var(--xhs-text);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.xhs-skin .xhs-nav {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.xhs-skin .xhs-nav .xhs-back {
+  display: flex;
+  align-items: center;
+}
+.xhs-skin .xhs-nav .xhs-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+.xhs-skin .xhs-follow {
+  border: 1px solid var(--xhs-red);
+  color: var(--xhs-red);
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 4px 16px;
+}
+.xhs-skin .xhs-share {
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.xhs-skin .xhs-hero {
+  position: relative;
+}
+.xhs-skin .xhs-hero .xhs-hero-img {
+  width: 100%;
+}
+.xhs-skin .xhs-dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 0 2px;
+}
+.xhs-skin .xhs-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d8d8d8;
+}
+.xhs-skin .xhs-dots i.on {
+  background: var(--xhs-red);
+}
+
+.xhs-skin .xhs-content {
+  padding: 12px 16px 0;
+}
+.xhs-skin .xhs-title {
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 8px;
+}
+.xhs-skin .xhs-caption {
+  font-size: 16px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.xhs-skin .xhs-tags {
+  color: var(--xhs-blue);
+  word-break: break-word;
+}
+.xhs-skin .xhs-time {
+  font-size: 12.5px;
+  color: var(--xhs-sub);
+  margin: 12px 0 14px;
+}
+.xhs-skin .xhs-sep {
+  height: 0.5px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 0 16px;
+}
+.xhs-skin .xhs-comments-count {
+  font-size: 13px;
+  color: var(--xhs-sub);
+  padding: 14px 16px 4px;
+  display: flex;
+  gap: 4px;
+}
+
+/* comments */
+.xhs-skin .xhs-comment {
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px 2px;
+}
+.xhs-skin .xhs-c-body {
+  flex: 1;
+  min-width: 0;
+}
+.xhs-skin .xhs-c-name {
+  font-size: 13.5px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xhs-skin .xhs-author-tag {
+  font-size: 10.5px;
+  color: var(--xhs-red);
+  background: #ffedf0;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.xhs-skin .xhs-c-text {
+  font-size: 15.5px;
+  color: #222;
+  margin-top: 2px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.xhs-skin .xhs-c-img {
+  margin-top: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 160px;
+}
+.xhs-skin .xhs-c-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--xhs-sub);
+  margin-top: 6px;
+}
+.xhs-skin .xhs-c-meta .xhs-reply-btn {
+  color: #666;
+  font-weight: 500;
+}
+.xhs-skin .xhs-c-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--xhs-sub);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.xhs-skin .xhs-c-like svg {
+  width: 16px;
+  height: 16px;
+}
+.xhs-skin .xhs-child {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0 0 44px;
+}
+.xhs-skin .xhs-child .xhs-c-body {
+  flex: 1;
+}
+
+/* bottom composer */
+.xhs-skin .xhs-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 12px 14px;
+}
+.xhs-skin .xhs-composer .xhs-input {
+  flex: 1;
+  background: #f5f5f5;
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: var(--xhs-sub);
+  font-size: 14.5px;
+}
+.xhs-skin .xhs-comp-icon {
+  display: flex;
+  align-items: center;
+  color: #333;
+}

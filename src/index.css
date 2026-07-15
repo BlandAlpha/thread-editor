@@ -111,6 +111,11 @@ body {
   }
 }
 
+/* Inline-flow variant of EditableText (inside a sentence, e.g. "name: text"). */
+.inline-edit {
+  display: inline;
+}
+
 /* Export snapshots: no placeholder text, no caret — capture only real content. */
 .export-root [contenteditable][data-placeholder]:empty::before {
   content: none;

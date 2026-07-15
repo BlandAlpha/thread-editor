@@ -1,8 +1,11 @@
 import './skin.css'
+import { ChevronLeft, MoreHorizontal, Volume2, Gift, ArrowRightLeft } from 'lucide-react'
 import type { ChatContent, ChatItem, Profile, Project } from '../../model/types'
 import { useStore } from '../../store/useStore'
 import { EditableText } from '../../editor/EditableText'
 import { EditableBlock } from '../../editor/blocks'
+import { EditableImage } from '../../editor/ImageTiles'
+import { imageStore } from '../../store/imageStore'
 import { Avatar } from '../shared/Avatar'
 
 export interface RendererProps {
@@ -22,7 +25,7 @@ export function WechatRenderer({ project, mode = 'edit' }: RendererProps) {
       {/* Nav bar — no status bar (real screenshots crop it out). Title is
           edited in place; for a group it reads as the group name. */}
       <div className="wx-nav" data-export-header>
-        <span className="wx-back">‹</span>
+        <span className="wx-back"><ChevronLeft size={26} strokeWidth={2.2} /></span>
         <span className="wx-title">
           <EditableText
             value={cfg.title}
@@ -35,7 +38,7 @@ export function WechatRenderer({ project, mode = 'edit' }: RendererProps) {
             <span className="wx-title-count">（{cfg.memberCount}）</span>
           ) : null}
         </span>
-        <span className="wx-more">···</span>
+        <span className="wx-more"><MoreHorizontal size={22} /></span>
       </div>
       <div className="wx-body">
         {content.items.map((item) => {
@@ -46,10 +49,15 @@ export function WechatRenderer({ project, mode = 'edit' }: RendererProps) {
                 item.type === 'message' ? profileById.get(item.profileId) : undefined
               }
               isGroup={content.isGroup}
+              mode={mode}
             />
           )
           return mode === 'edit' ? (
-            <EditableBlock key={item.id} item={item}>
+            <EditableBlock
+              key={item.id}
+              id={item.id}
+              speakerId={item.type === 'message' ? item.profileId : undefined}
+            >
               {row}
             </EditableBlock>
           ) : (
@@ -67,10 +75,12 @@ function Row({
   item,
   profile,
   isGroup,
+  mode,
 }: {
   item: ChatItem
   profile?: Profile
   isGroup: boolean
+  mode: 'edit' | 'export'
 }) {
   const updateChatItem = useStore((s) => s.updateChatItem)
 
@@ -99,13 +109,21 @@ function Row({
       {profile && <Avatar profile={profile} size={40} radius={5} />}
       <div className="wx-col">
         {showSender && <div className="wx-sender">{profile?.name}</div>}
-        <Bubble item={item} me={me} />
+        <Bubble item={item} me={me} mode={mode} />
       </div>
     </div>
   )
 }
 
-function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me: boolean }) {
+function Bubble({
+  item,
+  me,
+  mode,
+}: {
+  item: Extract<ChatItem, { type: 'message' }>
+  me: boolean
+  mode: 'edit' | 'export'
+}) {
   const updateChatItem = useStore((s) => s.updateChatItem)
   const body = item.body
 
@@ -128,7 +146,7 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
   if (body.kind === 'voice') {
     return (
       <div className="wx-bubble wx-voice">
-        <span>{me ? '🔊' : '🔉'}</span>
+        <Volume2 size={18} style={{ transform: me ? undefined : 'scaleX(-1)' }} />
         <span>{body.seconds}″</span>
       </div>
     )
@@ -137,7 +155,9 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
   if (body.kind === 'redpacket' || body.kind === 'transfer') {
     return (
       <div className="wx-redpacket">
-        <div className="wx-rp-icon">{body.kind === 'redpacket' ? '🧧' : '💰'}</div>
+        <div className="wx-rp-icon">
+          {body.kind === 'redpacket' ? <Gift size={19} /> : <ArrowRightLeft size={19} />}
+        </div>
         <div>
           <div className="wx-rp-note">
             {body.note || (body.kind === 'redpacket' ? '恭喜发财' : '转账')}
@@ -150,8 +170,18 @@ function Bubble({ item, me }: { item: Extract<ChatItem, { type: 'message' }>; me
 
   // image
   return (
-    <div className="wx-image">
-      <div className="wx-image-ph">图片</div>
-    </div>
+    <EditableImage
+      className="wx-image"
+      imageKey={body.imageKey}
+      mode={mode}
+      onUpload={async (f) => {
+        const key = await imageStore.put(f)
+        updateChatItem(item.id, (it) =>
+          it.type === 'message' && it.body.kind === 'image'
+            ? { ...it, body: { ...it.body, imageKey: key } }
+            : it,
+        )
+      }}
+    />
   )
 }

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { snapdom } from '@zumer/snapdom'
-import type { ChatItem, Project } from '../model/types'
+import type { Project } from '../model/types'
 import { ExportView, EXPORT_WIDTH } from './ExportView'
 
 export interface ExportOptions {
@@ -10,9 +10,9 @@ export interface ExportOptions {
   scale: number
   /** Page height / width for height-based pagination (e.g. 16/9). */
   ratio: number
-  /** If set, put exactly N items per page instead of packing by height. */
+  /** If set, put exactly N blocks per page instead of packing by height. */
   perPage: number | null
-  /** If set, export only these item ids (single/few-item screenshots). */
+  /** If set, export only these block ids (single/few-block screenshots). */
   onlyIds: string[] | null
 }
 
@@ -24,9 +24,20 @@ export interface ExportPage {
   index: number
 }
 
-// Mount a React element into an off-screen host, wait for layout + fonts, run
-// `fn` against the host, then clean up. Isolated from the live app tree so the
-// capture never shows editing chrome or reflows the editor.
+interface BlockRect {
+  id: string
+  top: number
+  bottom: number
+}
+
+// ---------------------------------------------------------------------------
+// Theme-agnostic export. The renderer marks its nav bar with
+// [data-export-header] and every message/post/comment with
+// [data-export-item="<id>"]. We render the full ExportView once off-screen,
+// capture it as one tall canvas, then slice pages at block boundaries — so a
+// block is never split, and any theme that sets the markers paginates for free.
+// ---------------------------------------------------------------------------
+
 async function withMounted<T>(
   element: React.ReactElement,
   fn: (host: HTMLElement) => Promise<T>,
@@ -36,13 +47,12 @@ async function withMounted<T>(
   document.body.appendChild(host)
   const root = createRoot(host)
   root.render(element)
-  // Two RAFs so React commits and the browser lays out before we measure.
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))))
   if (document.fonts?.ready) {
     try {
       await document.fonts.ready
     } catch {
-      /* fonts API best-effort */
+      /* best-effort */
     }
   }
   try {
@@ -53,104 +63,132 @@ async function withMounted<T>(
   }
 }
 
-function chatItems(project: Project): ChatItem[] {
-  return project.content.kind === 'chat' ? project.content.items : []
-}
-
-function withItems(project: Project, items: ChatItem[]): Project {
-  if (project.content.kind !== 'chat') return project
-  return { ...project, content: { ...project.content, items } }
-}
-
-async function captureHost(host: HTMLElement, scale: number, index: number): Promise<ExportPage> {
-  const node = host.firstElementChild as HTMLElement
-  const canvas = await snapdom.toCanvas(node, { scale, backgroundColor: '#ffffff' })
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'),
+function canvasToPage(canvas: HTMLCanvasElement, index: number): Promise<ExportPage> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) =>
+        b
+          ? resolve({
+              blob: b,
+              url: URL.createObjectURL(b),
+              width: canvas.width,
+              height: canvas.height,
+              index,
+            })
+          : reject(new Error('toBlob failed')),
+      'image/png',
+    ),
   )
-  return {
-    blob,
-    url: URL.createObjectURL(blob),
-    width: canvas.width,
-    height: canvas.height,
-    index,
-  }
 }
 
-// Split chat items into pages. Never splits a single item across pages.
-async function paginate(project: Project, opts: ExportOptions): Promise<ChatItem[][]> {
-  const items = chatItems(project)
-  if (!items.length) return [[]]
-
-  if (opts.perPage && opts.perPage > 0) {
-    const groups: ChatItem[][] = []
-    for (let i = 0; i < items.length; i += opts.perPage) {
-      groups.push(items.slice(i, i + opts.perPage))
-    }
-    return groups
-  }
-
-  // Height-based: measure once with everything mounted, then greedily pack.
-  return withMounted(createElement(ExportView, { project }), async (host) => {
-    const header = host.querySelector('[data-export-header]') as HTMLElement | null
-    const headerH = header ? header.getBoundingClientRect().height : 0
-    const heights = new Map<string, number>()
-    host.querySelectorAll('[data-export-item]').forEach((el) => {
-      const id = el.getAttribute('data-export-item')
-      if (id) heights.set(id, (el as HTMLElement).getBoundingClientRect().height)
-    })
-
-    const pageH = EXPORT_WIDTH * opts.ratio
-    const budget = Math.max(120, pageH - headerH - 24)
-    const groups: ChatItem[][] = []
-    let cur: ChatItem[] = []
-    let acc = 0
-    for (const it of items) {
-      const h = (heights.get(it.id) ?? 0) + 4 // include the flex gap
-      if (cur.length && acc + h > budget) {
-        groups.push(cur)
-        cur = []
-        acc = 0
-      }
-      cur.push(it)
-      acc += h
-    }
-    if (cur.length) groups.push(cur)
-    return groups
-  })
-}
-
-// Produce the export pages for a project. Long mode = one tall image; paged mode
-// = one phone-sized image per page group.
 export async function generatePages(
   project: Project,
   opts: ExportOptions,
 ): Promise<ExportPage[]> {
-  let proj = project
-  if (opts.onlyIds && opts.onlyIds.length && project.content.kind === 'chat') {
-    const set = new Set(opts.onlyIds)
-    proj = withItems(project, chatItems(project).filter((it) => set.has(it.id)))
-  }
+  return withMounted(
+    createElement(ExportView, {
+      project,
+      rounded: opts.mode === 'long' && opts.rounded,
+    }),
+    async (host) => {
+      const rootEl = host.firstElementChild as HTMLElement
+      const rootRect = rootEl.getBoundingClientRect()
 
-  if (opts.mode === 'long') {
-    const page = await withMounted(
-      createElement(ExportView, { project: proj, rounded: opts.rounded }),
-      (host) => captureHost(host, opts.scale, 0),
-    )
-    return [page]
-  }
+      // Full capture first — pages are cropped from this single canvas.
+      const full = await snapdom.toCanvas(rootEl, {
+        scale: opts.scale,
+        backgroundColor: '#ffffff',
+      })
 
-  const groups = await paginate(proj, opts)
-  const pages: ExportPage[] = []
-  for (let i = 0; i < groups.length; i++) {
-    const pageProj = withItems(proj, groups[i])
-    const page = await withMounted(
-      createElement(ExportView, { project: pageProj, rounded: opts.rounded }),
-      (host) => captureHost(host, opts.scale, i),
-    )
-    pages.push(page)
-  }
-  return pages
+      if (opts.mode === 'long' && !opts.onlyIds?.length) {
+        return [await canvasToPage(full, 0)]
+      }
+
+      const s = full.width / rootRect.width // device px per CSS px
+
+      const headerEl = rootEl.querySelector('[data-export-header]') as HTMLElement | null
+      const headerRect = headerEl?.getBoundingClientRect()
+      const headerTop = headerRect ? headerRect.top - rootRect.top : 0
+      const headerH = headerRect ? headerRect.height : 0
+
+      const blocks: BlockRect[] = Array.from(
+        rootEl.querySelectorAll('[data-export-item]'),
+      ).map((el) => {
+        const r = (el as HTMLElement).getBoundingClientRect()
+        return {
+          id: (el as HTMLElement).getAttribute('data-export-item')!,
+          top: r.top - rootRect.top,
+          bottom: r.bottom - rootRect.top,
+        }
+      })
+
+      const bg = getComputedStyle(rootEl).backgroundColor || '#ffffff'
+
+      // Which blocks go on which page.
+      let selected = blocks
+      if (opts.onlyIds?.length) {
+        const set = new Set(opts.onlyIds)
+        selected = blocks.filter((b) => set.has(b.id))
+      }
+      if (!selected.length) return [await canvasToPage(full, 0)]
+
+      let groups: BlockRect[][]
+      if (opts.onlyIds?.length) {
+        groups = [selected]
+      } else if (opts.perPage && opts.perPage > 0) {
+        groups = []
+        for (let i = 0; i < selected.length; i += opts.perPage) {
+          groups.push(selected.slice(i, i + opts.perPage))
+        }
+      } else {
+        const pageH = EXPORT_WIDTH * opts.ratio
+        const budget = Math.max(160, pageH - headerH)
+        groups = []
+        let cur: BlockRect[] = []
+        for (const b of selected) {
+          const groupTop = cur.length ? cur[0].top : b.top
+          if (cur.length && b.bottom - groupTop > budget) {
+            groups.push(cur)
+            cur = []
+          }
+          cur.push(b)
+        }
+        if (cur.length) groups.push(cur)
+      }
+
+      // Compose each page: header slice + the contiguous region spanning the
+      // group's blocks (keeps natural inter-block spacing).
+      const pad = 8 // breathing room below the last block, CSS px
+      const pages: ExportPage[] = []
+      for (let i = 0; i < groups.length; i++) {
+        const g = groups[i]
+        const top = g[0].top
+        const bottom = Math.min(g[g.length - 1].bottom + pad, rootRect.height)
+        const bodyH = bottom - top
+
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(EXPORT_WIDTH * s)
+        canvas.height = Math.round((headerH + bodyH) * s)
+        const ctx = canvas.getContext('2d')!
+        ctx.fillStyle = bg
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        if (headerH > 0) {
+          ctx.drawImage(
+            full,
+            0, Math.round(headerTop * s), canvas.width, Math.round(headerH * s),
+            0, 0, canvas.width, Math.round(headerH * s),
+          )
+        }
+        ctx.drawImage(
+          full,
+          0, Math.round(top * s), canvas.width, Math.round(bodyH * s),
+          0, Math.round(headerH * s), canvas.width, Math.round(bodyH * s),
+        )
+        pages.push(await canvasToPage(canvas, i))
+      }
+      return pages
+    },
+  )
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

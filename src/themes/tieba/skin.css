@@ -1,0 +1,243 @@
+/* Baidu Tieba (mobile app light style). Scoped under .tieba-skin. */
+
+.tieba-skin {
+  --tb-bg: #ffffff;
+  --tb-text: #141414;
+  --tb-sub: #a3a3a3;
+  --tb-blue: #4b7efe;
+  --tb-line: #f5f5f5;
+  background: var(--tb-bg);
+  color: var(--tb-text);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tieba-skin .tb-nav {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+.tieba-skin .tb-nav .tb-back {
+  display: flex;
+  align-items: center;
+}
+.tieba-skin .tb-bar-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f6f8;
+  border-radius: 999px;
+  padding: 5px 12px 5px 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.tieba-skin .tb-bar-pill .tb-bar-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #2b2b33;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.tieba-skin .tb-nav-icons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #333;
+}
+
+/* main post */
+.tieba-skin .tb-main {
+  padding: 6px 16px 0;
+}
+.tieba-skin .tb-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tieba-skin .tb-author-names {
+  flex: 1;
+  min-width: 0;
+}
+.tieba-skin .tb-author-name {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tieba-skin .tb-author-sub {
+  font-size: 12.5px;
+  color: var(--tb-sub);
+  margin-top: 2px;
+}
+.tieba-skin .tb-lv {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ff7396;
+  background: #ffeaef;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.tieba-skin .tb-follow {
+  background: #eef3ff;
+  color: var(--tb-blue);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 7px 18px;
+}
+.tieba-skin .tb-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 14px 0 8px;
+  word-break: break-word;
+}
+.tieba-skin .tb-content {
+  font-size: 16.5px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.tieba-skin .tb-image {
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tieba-skin .tb-main-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 24px 14px;
+  color: #333;
+  font-size: 14.5px;
+}
+.tieba-skin .tb-main-actions .tb-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+}
+.tieba-skin .tb-main-actions svg {
+  width: 18px;
+  height: 18px;
+  color: #444;
+}
+
+/* replies section */
+.tieba-skin .tb-divider {
+  height: 8px;
+  background: #f7f8fa;
+}
+.tieba-skin .tb-replies-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.tieba-skin .tb-replies-head .tb-tab {
+  font-weight: 700;
+}
+.tieba-skin .tb-replies-head .tb-tab-muted {
+  color: var(--tb-sub);
+  font-weight: 400;
+}
+.tieba-skin .tb-sorts {
+  margin-left: auto;
+  display: flex;
+  background: #f5f6f8;
+  border-radius: 999px;
+  padding: 2px;
+  font-size: 12.5px;
+  color: #8a8a8a;
+}
+.tieba-skin .tb-sorts span {
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.tieba-skin .tb-sorts .on {
+  background: #fff;
+  color: #141414;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.tieba-skin .tb-reply {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 4px;
+}
+.tieba-skin .tb-reply-body {
+  flex: 1;
+  min-width: 0;
+}
+.tieba-skin .tb-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tieba-skin .tb-reply-name {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+.tieba-skin .tb-reply-like {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #999;
+  font-size: 13.5px;
+}
+.tieba-skin .tb-reply-like svg {
+  width: 16px;
+  height: 16px;
+}
+.tieba-skin .tb-reply-text {
+  margin-top: 6px;
+  font-size: 16.5px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.tieba-skin .tb-reply-meta {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--tb-sub);
+  display: flex;
+  gap: 8px;
+}
+.tieba-skin .tb-lzl {
+  margin-top: 10px;
+  background: #f7f8fa;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tieba-skin .tb-lzl-row {
+  word-break: break-word;
+}
+.tieba-skin .tb-lzl-name {
+  color: #666;
+  font-weight: 500;
+}
+.tieba-skin .tb-louzhu {
+  font-size: 10.5px;
+  color: var(--tb-blue);
+  background: #eef3ff;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: 0 3px;
+}
+
+.tieba-skin .tb-inline {
+  display: inline;
+}
