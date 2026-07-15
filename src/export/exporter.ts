@@ -157,18 +157,20 @@ export async function generatePages(
       }
 
       // Compose each page: header slice + the contiguous region spanning the
-      // group's blocks (keeps natural inter-block spacing).
-      const pad = 8 // breathing room below the last block, CSS px
+      // group's blocks (keeps natural inter-block spacing). The body slice ends
+      // EXACTLY at the last block's bottom edge — the breathing room below is
+      // filled with the theme background, never with a sliver of the next block.
+      const pad = 10 // bottom breathing room, CSS px (bg-coloured, not content)
       const pages: ExportPage[] = []
       for (let i = 0; i < groups.length; i++) {
         const g = groups[i]
         const top = g[0].top
-        const bottom = Math.min(g[g.length - 1].bottom + pad, rootRect.height)
+        const bottom = Math.min(g[g.length - 1].bottom, rootRect.height)
         const bodyH = bottom - top
 
         const canvas = document.createElement('canvas')
         canvas.width = Math.round(EXPORT_WIDTH * s)
-        canvas.height = Math.round((headerH + bodyH) * s)
+        canvas.height = Math.round((headerH + bodyH + pad) * s)
         const ctx = canvas.getContext('2d')!
         ctx.fillStyle = bg
         ctx.fillRect(0, 0, canvas.width, canvas.height)
