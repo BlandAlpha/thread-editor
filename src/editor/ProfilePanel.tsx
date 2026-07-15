@@ -3,11 +3,29 @@ import { UserPlus, Upload, Trash2, ChevronDown, ChevronRight } from 'lucide-reac
 import { useStore } from '../store/useStore'
 import { imageStore } from '../store/imageStore'
 import { Avatar } from '../themes/shared/Avatar'
-import type { Profile } from '../model/types'
+import type { Profile, ThemeId } from '../model/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+
+// Profile.badge means something different per theme. Returns the field to show
+// for it (or null for themes that don't use it). `handle` = X @-username input
+// with strict character filtering.
+function badgeFieldFor(
+  theme: ThemeId | undefined,
+): { label: string; placeholder: string; handle: boolean } | null {
+  switch (theme) {
+    case 'x':
+      return { label: '用户名（@，仅限字母、数字、下划线）', placeholder: 'username', handle: true }
+    case 'qq':
+      return { label: '群头衔（可选，如 群主）', placeholder: '群主', handle: false }
+    case 'tieba':
+      return { label: '等级（如 Lv.8）', placeholder: 'Lv.8', handle: false }
+    default:
+      return null
+  }
+}
 
 // The project's cast of profiles. Two interaction modes:
 // - desktop left column: clicking selects the profile → editor shows in the
@@ -93,6 +111,9 @@ export function ProfileEditor({
   const select = useStore((s) => s.select)
   const isChat = project?.content.kind === 'chat'
 
+  // Profile.badge is interpreted per theme; each gets its own labelled field.
+  const badgeField = badgeFieldFor(project?.theme)
+
   const avatarUrl = useSyncExternalStore(imageStore.subscribe, () =>
     imageStore.get(profile.avatarKey),
   )
@@ -146,6 +167,38 @@ export function ProfileEditor({
           onChange={(e) => updateProfile(profile.id, { name: e.target.value })}
         />
       </Field>
+
+      {badgeField && (
+        <Field label={badgeField.label}>
+          {badgeField.handle ? (
+            // X / Twitter @handle: only letters, digits and underscore, ≤15 chars.
+            <div className="flex h-9 w-full items-center rounded-md border border-input bg-background pl-3 text-sm shadow-sm transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1">
+              <span className="select-none text-muted-foreground">@</span>
+              <input
+                value={profile.badge ?? ''}
+                placeholder={badgeField.placeholder}
+                maxLength={15}
+                inputMode="text"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                onChange={(e) =>
+                  updateProfile(profile.id, {
+                    badge: e.target.value.replace(/[^A-Za-z0-9_]/g, ''),
+                  })
+                }
+                className="h-full min-w-0 flex-1 bg-transparent px-1 outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+          ) : (
+            <Input
+              value={profile.badge ?? ''}
+              placeholder={badgeField.placeholder}
+              onChange={(e) => updateProfile(profile.id, { badge: e.target.value })}
+            />
+          )}
+        </Field>
+      )}
 
       <Field label="头像底色（无图时）">
         <input

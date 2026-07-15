@@ -2,7 +2,7 @@
 
 快速编辑并生成 X、Instagram、小红书等平台的帖子，以及微信、QQ、Telegram 等平台的聊天记录，用于虚构创作。
 
-**在线使用：<https://blandalpha.github.io/thread-editor/>**
+**在线使用：<https://thrd.canis-alpha.com>**
 
 ## 功能
 
